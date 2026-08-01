@@ -5,17 +5,33 @@ import 'player_CRUD.dart';
 import 'player_details.dart';
 import '../widgets/player_list_tile.dart';
 
+/// The main landing page for the Player feature.
+///
+/// Displays a list of players retrieved from the database.
+/// On tablets/desktops, player details appear beside the list.
+/// On phones, details open in a separate screen.
+///
+/// This screen also provides:
+/// - A button to add new players
+/// - An instructions dialog
+/// - Automatic reloading of the list after edits
 class PlayersHome extends StatefulWidget {
+  /// Controller used to load, insert, update, and delete players.
   final PlayerController controller;
 
+  /// Creates a new [PlayersHome] screen.
   const PlayersHome({super.key, required this.controller});
 
   @override
   State<PlayersHome> createState() => _PlayersHomeState();
 }
 
+/// State class for [PlayersHome], managing list loading and UI behavior.
 class _PlayersHomeState extends State<PlayersHome> {
+  /// The list of players currently loaded from the database.
   List<Player> players = [];
+
+  /// The player currently selected (tablet/desktop only).
   Player? selectedPlayer;
 
   @override
@@ -24,6 +40,10 @@ class _PlayersHomeState extends State<PlayersHome> {
     _loadPlayers();
   }
 
+  /// Loads all players from the database and updates the UI.
+  ///
+  /// Also ensures that if a player was previously selected, the selection
+  /// remains valid after reloading.
   Future<void> _loadPlayers() async {
     final list = await widget.controller.loadPlayers();
 
@@ -45,6 +65,9 @@ class _PlayersHomeState extends State<PlayersHome> {
     });
   }
 
+  /// Opens the add/edit player screen.
+  ///
+  /// After saving, the list is reloaded.
   void _openAddPlayer(BuildContext context) {
     Navigator.push(
       context,
@@ -57,6 +80,7 @@ class _PlayersHomeState extends State<PlayersHome> {
     );
   }
 
+  /// Displays an instructions dialog explaining how to use the interface.
   void _openInstructions(BuildContext context) {
     showDialog(
       context: context,
@@ -83,6 +107,13 @@ class _PlayersHomeState extends State<PlayersHome> {
     );
   }
 
+  /// Builds the main UI for the Player home screen.
+  ///
+  /// Layout behavior:
+  /// - Tablet/Desktop: List on the left, details on the right.
+  /// - Phone: List or empty-state message fills the screen.
+  ///
+  /// Includes a floating half-width "Add Player" button.
   @override
   Widget build(BuildContext context) {
     final isTablet = MediaQuery.of(context).size.width >= 600;
@@ -108,11 +139,11 @@ class _PlayersHomeState extends State<PlayersHome> {
 
         body: Stack(
           children: [
-            // MAIN CONTENT
+            // Main content of page
             isTablet
                 ? Row(
               children: [
-                // LEFT SIDE — Player List
+                // Left side: player list
                 Expanded(
                   flex: 2,
                   child: players.isEmpty
@@ -133,7 +164,7 @@ class _PlayersHomeState extends State<PlayersHome> {
                   ),
                 ),
 
-                // RIGHT SIDE — Empty State or Details
+                // Right side: details or empty state
                 Expanded(
                   flex: 3,
                   child: players.isEmpty
@@ -178,7 +209,7 @@ class _PlayersHomeState extends State<PlayersHome> {
               ],
             )
 
-            // PHONE LAYOUT
+            // Phone layout
                 : players.isEmpty
                 ? Center(
               child: Column(
@@ -224,7 +255,7 @@ class _PlayersHomeState extends State<PlayersHome> {
               },
             ),
 
-            // FLOATING HALF-WIDTH BUTTON (NO OVERLAP)
+            // Half-width floating button
             Positioned(
               bottom: 16,
               right: 16,

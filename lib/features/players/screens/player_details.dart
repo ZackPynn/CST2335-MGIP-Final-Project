@@ -4,12 +4,21 @@ import '../models/player.dart';
 import 'player_CRUD.dart';
 
 /// Displays detailed information about a selected soccer player.
-/// Used in both phone (full screen) and tablet/desktop (side-by-side) layouts.
+///
+/// This widget is used in both phone layouts (full screen) and
+/// tablet/desktop layouts (side-by-side with the list). It provides
+/// options to update or delete the selected player.
 class PlayerDetails extends StatelessWidget {
+  /// The player whose details are being displayed.
   final Player player;
+
+  /// Controller used to perform update and delete operations.
   final PlayerController controller;
+
+  /// Callback triggered when the player is updated or deleted.
   final VoidCallback onUpdated;
 
+  /// Creates a new [PlayerDetails] screen.
   const PlayerDetails({
     super.key,
     required this.player,
@@ -17,6 +26,13 @@ class PlayerDetails extends StatelessWidget {
     required this.onUpdated,
   });
 
+  /// Shows a confirmation dialog before deleting the selected player.
+  ///
+  /// If confirmed:
+  /// - The player is deleted from the database.
+  /// - The [onUpdated] callback is triggered.
+  /// - The screen is closed appropriately depending on device width.
+  /// - A Snackbar is shown to confirm deletion.
   void _confirmDelete(BuildContext context) {
     showDialog(
       context: context,
@@ -38,6 +54,7 @@ class PlayerDetails extends StatelessWidget {
               onUpdated();
               Navigator.pop(context);
 
+              // On phones, also close the details page.
               if (MediaQuery.of(context).size.width < 600) {
                 Navigator.pop(context);
               }
@@ -53,6 +70,10 @@ class PlayerDetails extends StatelessWidget {
     );
   }
 
+  /// Opens the player editing screen.
+  ///
+  /// Navigates to [PlayerAddEdit] with the current player's data pre-filled.
+  /// After editing, the [onUpdated] callback is triggered.
   Future<void> _editPlayer(BuildContext context) async {
     await Navigator.push(
       context,
@@ -66,6 +87,14 @@ class PlayerDetails extends StatelessWidget {
     );
   }
 
+  /// Builds the UI for displaying player details.
+  ///
+  /// Includes:
+  /// - Player name
+  /// - Address
+  /// - Date of birth
+  /// - Team ID
+  /// - Update and Delete buttons
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -150,6 +179,12 @@ class PlayerDetails extends StatelessWidget {
     );
   }
 
+  /// Builds a labeled row for displaying a single player detail.
+  ///
+  /// Example:
+  /// ```
+  /// Address: 123 Main Street
+  /// ```
   Widget _detailRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),

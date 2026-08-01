@@ -2,12 +2,28 @@ import 'package:flutter/material.dart';
 import '../controllers/player_controller.dart';
 import '../models/player.dart';
 
-/// Screen for adding or editing a soccer player.
+/// A screen used for adding a new soccer player or editing an existing one.
+///
+/// This widget displays a form containing all required player fields.
+/// When editing, the form is pre-populated with the existing player's data.
+/// When adding, the form starts empty.
+///
+/// The screen supports:
+/// - Form validation
+/// - Insert and update operations
+/// - Delete confirmation dialog
+/// - Snackbar notifications
 class PlayerAddEdit extends StatefulWidget {
+  /// Controller used to perform database operations for players.
   final PlayerController controller;
+
+  /// Callback triggered after a player is successfully saved or deleted.
   final VoidCallback onSaved;
+
+  /// The player being edited, or `null` if creating a new player.
   final Player? existingPlayer;
 
+  /// Creates a new [PlayerAddEdit] screen.
   const PlayerAddEdit({
     super.key,
     required this.controller,
@@ -19,16 +35,19 @@ class PlayerAddEdit extends StatefulWidget {
   State<PlayerAddEdit> createState() => _PlayerAddEditState();
 }
 
+/// State class for [PlayerAddEdit], managing form fields and UI behavior.
 class _PlayerAddEditState extends State<PlayerAddEdit> {
+  /// Key used to validate the form.
   final _formKey = GlobalKey<FormState>();
 
-  // Text controllers
+  // Text controllers for each input field.
   final firstNameCtrl = TextEditingController();
   final lastNameCtrl = TextEditingController();
   final addressCtrl = TextEditingController();
   final dobCtrl = TextEditingController();
   final teamIdCtrl = TextEditingController();
 
+  /// Whether the screen is currently editing an existing player.
   bool isEditing = false;
 
   @override
@@ -39,10 +58,11 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     if (isEditing) {
       _loadExistingPlayer();
     } else {
-      _clearFields(); // Always empty for new players
+      _clearFields();
     }
   }
 
+  /// Clears all text fields, used when adding a new player.
   void _clearFields() {
     firstNameCtrl.clear();
     lastNameCtrl.clear();
@@ -51,6 +71,7 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     teamIdCtrl.clear();
   }
 
+  /// Loads the existing player's data into the form fields.
   void _loadExistingPlayer() {
     final p = widget.existingPlayer!;
     firstNameCtrl.text = p.firstName;
@@ -60,6 +81,10 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     teamIdCtrl.text = p.teamId;
   }
 
+  /// Validates and saves the player to the database.
+  ///
+  /// If editing, the player is updated. If adding, a new player is inserted.
+  /// Displays a Snackbar to confirm the action and triggers [widget.onSaved].
   Future<void> _savePlayer() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -88,6 +113,9 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     Navigator.pop(context);
   }
 
+  /// Shows a confirmation dialog before deleting the current player.
+  ///
+  /// If confirmed, the player is deleted and the screen is closed.
   void _confirmDelete() {
     showDialog(
       context: context,
@@ -117,6 +145,13 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     );
   }
 
+  /// Builds the UI for the add/edit player screen.
+  ///
+  /// Includes:
+  /// - Themed styling
+  /// - Form fields
+  /// - Save/Update button
+  /// - Delete button (only when editing)
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -127,7 +162,7 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
           foregroundColor: Colors.orange,
         ),
 
-        // 🎃 Input styling
+        // Input styling
         inputDecorationTheme: InputDecorationTheme(
           labelStyle: const TextStyle(color: Colors.orange),
           enabledBorder: OutlineInputBorder(
@@ -138,12 +173,12 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
           ),
         ),
 
-        // 🎃 Cursor color
+        // Cursor color
         textSelectionTheme: const TextSelectionThemeData(
           cursorColor: Colors.orange,
         ),
 
-        // 🎃 Buttons
+        // Buttons
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.orange,
@@ -172,7 +207,7 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
               children: [
                 TextFormField(
                   controller: firstNameCtrl,
-                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  style: const TextStyle(color: Colors.orange),
                   decoration: const InputDecoration(labelText: 'First Name'),
                   validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
                 ),
@@ -180,7 +215,7 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
 
                 TextFormField(
                   controller: lastNameCtrl,
-                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  style: const TextStyle(color: Colors.orange),
                   decoration: const InputDecoration(labelText: 'Last Name'),
                   validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
                 ),
@@ -188,7 +223,7 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
 
                 TextFormField(
                   controller: addressCtrl,
-                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  style: const TextStyle(color: Colors.orange),
                   decoration: const InputDecoration(labelText: 'Address'),
                   validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
                 ),
@@ -196,7 +231,7 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
 
                 TextFormField(
                   controller: dobCtrl,
-                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  style: const TextStyle(color: Colors.orange),
                   decoration: const InputDecoration(labelText: 'Date of Birth'),
                   validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
                 ),
@@ -204,7 +239,7 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
 
                 TextFormField(
                   controller: teamIdCtrl,
-                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  style: const TextStyle(color: Colors.orange),
                   decoration: const InputDecoration(labelText: 'Team ID'),
                   validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
                 ),
