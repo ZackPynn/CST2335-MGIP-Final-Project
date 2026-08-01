@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../controllers/player_controller.dart';
 import '../models/player.dart';
 
@@ -22,7 +21,6 @@ class PlayerAddEdit extends StatefulWidget {
 
 class _PlayerAddEditState extends State<PlayerAddEdit> {
   final _formKey = GlobalKey<FormState>();
-  final _storage = const FlutterSecureStorage();
 
   // Text controllers
   final firstNameCtrl = TextEditingController();
@@ -41,11 +39,18 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     if (isEditing) {
       _loadExistingPlayer();
     } else {
-      _loadPreviousEntry();
+      _clearFields(); // Always empty for new players
     }
   }
 
-  /// Loads existing player data into the form for editing.
+  void _clearFields() {
+    firstNameCtrl.clear();
+    lastNameCtrl.clear();
+    addressCtrl.clear();
+    dobCtrl.clear();
+    teamIdCtrl.clear();
+  }
+
   void _loadExistingPlayer() {
     final p = widget.existingPlayer!;
     firstNameCtrl.text = p.firstName;
@@ -55,25 +60,6 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     teamIdCtrl.text = p.teamId;
   }
 
-  /// Loads previously saved form data using encrypted storage.
-  Future<void> _loadPreviousEntry() async {
-    firstNameCtrl.text = await _storage.read(key: 'player_firstName') ?? '';
-    lastNameCtrl.text = await _storage.read(key: 'player_lastName') ?? '';
-    addressCtrl.text = await _storage.read(key: 'player_address') ?? '';
-    dobCtrl.text = await _storage.read(key: 'player_dob') ?? '';
-    teamIdCtrl.text = await _storage.read(key: 'player_teamId') ?? '';
-  }
-
-  /// Saves the current form fields into encrypted storage.
-  Future<void> _savePreviousEntry() async {
-    await _storage.write(key: 'player_firstName', value: firstNameCtrl.text);
-    await _storage.write(key: 'player_lastName', value: lastNameCtrl.text);
-    await _storage.write(key: 'player_address', value: addressCtrl.text);
-    await _storage.write(key: 'player_dob', value: dobCtrl.text);
-    await _storage.write(key: 'player_teamId', value: teamIdCtrl.text);
-  }
-
-  /// Validates and saves the player to the database.
   Future<void> _savePlayer() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -93,7 +79,6 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
       );
     } else {
       await widget.controller.addPlayer(player);
-      await _savePreviousEntry();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Player added')),
       );
@@ -103,26 +88,29 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
     Navigator.pop(context);
   }
 
-  /// Shows a confirmation dialog before deleting a player.
   void _confirmDelete() {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete Player'),
-        content: const Text('Are you sure you want to delete this player?'),
+        backgroundColor: Colors.black,
+        title: const Text('Delete Player', style: TextStyle(color: Colors.orange)),
+        content: const Text(
+          'Are you sure you want to delete this player?',
+          style: TextStyle(color: Colors.orange),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('Cancel', style: TextStyle(color: Colors.orange)),
           ),
           TextButton(
             onPressed: () async {
               await widget.controller.deletePlayer(widget.existingPlayer!.id!);
               widget.onSaved();
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.pop(context); // close dialog
+              Navigator.pop(context); // close page
             },
-            child: const Text('Delete'),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -131,78 +119,113 @@ class _PlayerAddEditState extends State<PlayerAddEdit> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Player' : 'Add Player'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (_) => const AlertDialog(
-                  title: Text('Instructions'),
-                  content: Text(
-                    'Fill out all fields and press Save.\n'
-                        'Use this page to add or update a soccer player.\n'
-                        'Your last entry is saved securely for reuse.',
-                  ),
-                ),
-              );
-            },
-          )
-        ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: Colors.grey[900],
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.black,
+          foregroundColor: Colors.orange,
+        ),
+
+        // 🎃 Input styling
+        inputDecorationTheme: InputDecorationTheme(
+          labelStyle: const TextStyle(color: Colors.orange),
+          enabledBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: Colors.orange),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
+          ),
+        ),
+
+        // 🎃 Cursor color
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Colors.orange,
+        ),
+
+        // 🎃 Buttons
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.orange,
+            foregroundColor: Colors.black,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            textStyle: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.orange,
+          ),
+        ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              TextFormField(
-                controller: firstNameCtrl,
-                decoration: const InputDecoration(labelText: 'First Name'),
-                validator: (v) =>
-                v == null || v.isEmpty ? 'Required field' : null,
-              ),
-              TextFormField(
-                controller: lastNameCtrl,
-                decoration: const InputDecoration(labelText: 'Last Name'),
-                validator: (v) =>
-                v == null || v.isEmpty ? 'Required field' : null,
-              ),
-              TextFormField(
-                controller: addressCtrl,
-                decoration: const InputDecoration(labelText: 'Address'),
-                validator: (v) =>
-                v == null || v.isEmpty ? 'Required field' : null,
-              ),
-              TextFormField(
-                controller: dobCtrl,
-                decoration: const InputDecoration(labelText: 'Date of Birth'),
-                validator: (v) =>
-                v == null || v.isEmpty ? 'Required field' : null,
-              ),
-              TextFormField(
-                controller: teamIdCtrl,
-                decoration: const InputDecoration(labelText: 'Team ID'),
-                validator: (v) =>
-                v == null || v.isEmpty ? 'Required field' : null,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _savePlayer,
-                child: Text(isEditing ? 'Update Player' : 'Save Player'),
-              ),
-              if (isEditing)
-                TextButton(
-                  onPressed: _confirmDelete,
-                  child: const Text(
-                    'Delete Player',
-                    style: TextStyle(color: Colors.red),
-                  ),
+
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(isEditing ? 'Edit Player' : 'Add Player'),
+        ),
+
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              children: [
+                TextFormField(
+                  controller: firstNameCtrl,
+                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  decoration: const InputDecoration(labelText: 'First Name'),
+                  validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
                 ),
-            ],
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: lastNameCtrl,
+                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  decoration: const InputDecoration(labelText: 'Last Name'),
+                  validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: addressCtrl,
+                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  decoration: const InputDecoration(labelText: 'Address'),
+                  validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: dobCtrl,
+                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  decoration: const InputDecoration(labelText: 'Date of Birth'),
+                  validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: teamIdCtrl,
+                  style: const TextStyle(color: Colors.orange), // 🎃 FIX
+                  decoration: const InputDecoration(labelText: 'Team ID'),
+                  validator: (v) => v == null || v.isEmpty ? 'Required field' : null,
+                ),
+
+                const SizedBox(height: 24),
+
+                ElevatedButton(
+                  onPressed: _savePlayer,
+                  child: Text(isEditing ? 'Update Player' : 'Save Player'),
+                ),
+
+                if (isEditing)
+                  TextButton(
+                    onPressed: _confirmDelete,
+                    child: const Text(
+                      'Delete Player',
+                      style: TextStyle(color: Colors.red),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

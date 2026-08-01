@@ -23,7 +23,7 @@ class Player {
       'firstName': firstName,
       'lastName': lastName,
       'address': address,
-      'dob': dateOfBirth,
+      'dob': dateOfBirth,      // MUST MATCH DB COLUMN
       'teamId': teamId,
     };
   }
@@ -35,7 +35,7 @@ class Player {
       firstName: map['firstName'],
       lastName: map['lastName'],
       address: map['address'],
-      dateOfBirth: map['dob'],
+      dateOfBirth: map['dob'], // MUST MATCH DB COLUMN
       teamId: map['teamId'],
     );
   }

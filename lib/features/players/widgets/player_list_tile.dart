@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/player.dart';
 
-/// A reusable list tile widget for displaying a soccer player in a ListView.
-/// Used in PlayersHome to select a player and show details.
 class PlayerListTile extends StatelessWidget {
   final Player player;
   final VoidCallback onTap;
@@ -16,19 +14,34 @@ class PlayerListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 2,
+      color: Colors.black, // 🎃 Make tile black instead of white
+      elevation: 3,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(color: Colors.orange, width: 1), // 🎃 Orange border
+      ),
       child: ListTile(
+        onTap: onTap,
         title: Text(
           '${player.firstName} ${player.lastName}',
           style: const TextStyle(
+            color: Colors.orange, // 🎃 Keep orange text
+            fontWeight: FontWeight.bold,
             fontSize: 18,
-            fontWeight: FontWeight.w600,
           ),
         ),
-        subtitle: Text('Team ID: ${player.teamId}'),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        onTap: onTap,
+        subtitle: Text(
+          'Team ID: ${player.teamId}',
+          style: TextStyle(
+            color: Colors.grey[400], // 🎃 Soft grey subtitle
+          ),
+        ),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          color: Colors.orange, // 🎃 Orange icon
+          size: 18,
+        ),
       ),
     );
   }
