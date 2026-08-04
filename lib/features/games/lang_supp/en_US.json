@@ -1,0 +1,19 @@
+{
+  "games_title": "Soccer Games",
+  "add_game": "Add Game",
+  "edit_game": "Edit Game",
+  "game_details": "Game Details",
+  "date_hint": "Date (MM/DD/YYYY)",
+  "stadium_id": "Stadium ID",
+  "home_team_id": "Home Team ID",
+  "away_team_id": "Away Team ID",
+  "save_game": "Save Game",
+  "update_game": "Update Game",
+  "delete_game": "Delete Game",
+  "game_added": "Game added",
+  "game_updated": "Game updated",
+  "game_deleted": "Game deleted",
+  "no_games": "No games yet. Tap + to add one.",
+  "language_changed": "Language set to American English",
+  "vs": "vs"
+}

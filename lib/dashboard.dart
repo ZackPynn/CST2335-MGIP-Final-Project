@@ -3,6 +3,9 @@ import 'package:final_temp/core/database/database.dart';
 import 'package:final_temp/features/players/db/player_dao.dart';
 import 'package:final_temp/features/players/controllers/player_controller.dart';
 import 'package:final_temp/features/players/screens/player_home.dart';
+import 'package:final_temp/features/games/db/game_dao.dart';
+import 'package:final_temp/features/games/controllers/game_controller.dart';
+import 'package:final_temp/features/games/screens/game_home.dart';
 
 class DashBoard extends StatelessWidget {
   const DashBoard({super.key});
@@ -12,6 +15,16 @@ class DashBoard extends StatelessWidget {
     final dao = PlayerDao(db);
     final controller = PlayerController(dao);
     return PlayersHome(controller: controller);
+  }
+
+  /// Builds the Games landing page: opens the shared database, ensures the
+  /// games table exists, then wires the DAO and controller into [GamesHome].
+  Future<Widget> _buildGamesHome() async {
+    final db = await AppDatabase.getDatabase();
+    final dao = GameDao(db);
+    await dao.ensureTable();
+    final controller = GameController(dao);
+    return GamesHome(controller: controller);
   }
 
   @override
@@ -63,12 +76,12 @@ class DashBoard extends StatelessWidget {
               "Games",
               Icons.sports_soccer,
               Colors.blue,
-                  () {
+                  () async {
+                final screen = await _buildGamesHome();
+                if (!context.mounted) return;
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const PlaceholderScreen(title: "Games"),
-                  ),
+                  MaterialPageRoute(builder: (_) => screen),
                 );
               },
             ),
