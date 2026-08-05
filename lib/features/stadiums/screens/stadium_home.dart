@@ -4,7 +4,19 @@ import '../models/stadium.dart';
 import '../widgets/stadium_list_tile.dart';
 import 'stadium_CRUD.dart';
 
+/// The main screen for managing all stadium entries.
+///
+/// This page displays a scrollable list of all stadiums stored in the
+/// database. Users can:
+/// - Add a new stadium using the floating action button.
+/// - Tap a stadium to view or edit its details.
+/// - Delete a stadium directly from the list.
+/// - Access usage instructions via the help icon.
+///
+/// The screen automatically reloads stadium data whenever returning
+/// from an add/edit operation, ensuring the list stays up‑to‑date.
 class StadiumHome extends StatefulWidget {
+  /// Controller responsible for performing all stadium operations.
   final StadiumController controller;
 
   const StadiumHome({super.key, required this.controller});
@@ -14,7 +26,10 @@ class StadiumHome extends StatefulWidget {
 }
 
 class _StadiumHomeState extends State<StadiumHome> {
+  /// The list of stadiums currently loaded from the database.
   List<Stadium> _stadiums = [];
+
+  /// Whether the screen is currently loading stadium data.
   bool _isLoading = true;
 
   @override
@@ -23,6 +38,10 @@ class _StadiumHomeState extends State<StadiumHome> {
     _loadStadiums();
   }
 
+  /// Loads all stadiums from the database and updates the UI.
+  ///
+  /// Displays a loading spinner while fetching data. If an error occurs,
+  /// a snackbar is shown and the spinner is removed.
   Future<void> _loadStadiums() async {
     setState(() => _isLoading = true);
 
@@ -32,8 +51,7 @@ class _StadiumHomeState extends State<StadiumHome> {
         _stadiums = stadiums;
         _isLoading = false;
       });
-    } catch (e) {
-      // Prevent infinite spinner
+    } catch (_) {
       setState(() => _isLoading = false);
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -44,6 +62,9 @@ class _StadiumHomeState extends State<StadiumHome> {
     }
   }
 
+  /// Navigates to the StadiumCRUD screen in Add Mode.
+  ///
+  /// After returning, the stadium list is reloaded to reflect changes.
   Future<void> _navigateToAddStadium() async {
     await Navigator.push(
       context,
@@ -54,10 +75,13 @@ class _StadiumHomeState extends State<StadiumHome> {
       ),
     );
 
-    // ALWAYS reload after returning
     await _loadStadiums();
   }
 
+  /// Navigates to the StadiumCRUD screen in View/Edit Mode for the
+  /// selected [stadium].
+  ///
+  /// After returning, the stadium list is reloaded.
   Future<void> _navigateToView(Stadium stadium) async {
     await Navigator.push(
       context,
@@ -69,10 +93,10 @@ class _StadiumHomeState extends State<StadiumHome> {
       ),
     );
 
-    // ALWAYS reload after returning
     await _loadStadiums();
   }
 
+  /// Deletes the stadium with the given [id] and reloads the list.
   Future<void> _deleteStadium(int id) async {
     await widget.controller.deleteStadium(id);
 
@@ -83,6 +107,7 @@ class _StadiumHomeState extends State<StadiumHome> {
     await _loadStadiums();
   }
 
+  /// Displays a help dialog explaining how to use the Stadium Manager.
   void _showInstructions() {
     showDialog(
       context: context,
@@ -138,6 +163,7 @@ class _StadiumHomeState extends State<StadiumHome> {
           ),
         ],
       ),
+
       body: _isLoading
           ? const Center(
         child: CircularProgressIndicator(color: Color(0xFFFF7F27)),
@@ -163,6 +189,7 @@ class _StadiumHomeState extends State<StadiumHome> {
           );
         },
       ),
+
       floatingActionButton: FloatingActionButton(
         backgroundColor: const Color(0xFFFF7F27),
         foregroundColor: Colors.black,

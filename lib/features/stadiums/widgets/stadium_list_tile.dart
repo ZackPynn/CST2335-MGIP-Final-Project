@@ -1,9 +1,32 @@
 import 'package:flutter/material.dart';
 import '../models/stadium.dart';
 
+/// A reusable list tile widget for displaying a single [Stadium] entry.
+///
+/// This widget is used in the stadium list on the StadiumHome screen.
+/// It shows:
+/// - A small stadium image (or placeholder icon)
+/// - Stadium name
+/// - Stadium location, capacity, and year built
+///
+/// It also supports:
+/// - Tapping the tile to view/edit the stadium
+/// - A delete icon for quick removal
+///
+/// The tile follows the same black/orange/grey theme used throughout
+/// the Stadium feature.
 class StadiumListTile extends StatelessWidget {
+  /// The stadium displayed in this tile.
   final Stadium stadium;
+
+  /// Callback triggered when the tile is tapped.
+  ///
+  /// Typically used to navigate to the StadiumCRUD view/edit screen.
   final VoidCallback? onTap;
+
+  /// Callback triggered when the delete icon is pressed.
+  ///
+  /// Typically used to remove the stadium from the database.
   final VoidCallback? onDelete;
 
   const StadiumListTile({
@@ -47,6 +70,10 @@ class StadiumListTile extends StatelessWidget {
     );
   }
 
+  /// Builds the small stadium image shown on the left side of the tile.
+  ///
+  /// If an image path is provided, the image is displayed inside a
+  /// bordered container. Otherwise, a placeholder icon is shown.
   Widget _buildImage() {
     if (stadium.imagePath != null && stadium.imagePath!.isNotEmpty) {
       return Container(

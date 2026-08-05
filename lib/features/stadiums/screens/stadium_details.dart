@@ -3,8 +3,20 @@ import '../controllers/stadium_controller.dart';
 import '../models/stadium.dart';
 import 'stadium_CRUD.dart';
 
+/// A screen that displays detailed information about a single [Stadium].
+///
+/// This page shows the stadium’s image (if available), name, location,
+/// and capacity. From here, the user can:
+/// - Edit the stadium (opens the StadiumCRUD screen)
+/// - Delete the stadium
+///
+/// The screen uses the same black/orange/grey theme as the rest of the
+/// Stadium feature for visual consistency.
 class StadiumDetails extends StatelessWidget {
+  /// The stadium whose details are being displayed.
   final Stadium stadium;
+
+  /// Controller used to perform edit and delete operations.
   final StadiumController controller;
 
   const StadiumDetails({
@@ -13,6 +25,10 @@ class StadiumDetails extends StatelessWidget {
     required this.controller,
   });
 
+  /// Deletes the current stadium and returns to the previous screen.
+  ///
+  /// This method calls the controller’s delete function and then pops
+  /// the navigation stack if the context is still mounted.
   Future<void> _deleteStadium(BuildContext context) async {
     await controller.deleteStadium(stadium.id!);
     if (context.mounted) {
@@ -20,6 +36,10 @@ class StadiumDetails extends StatelessWidget {
     }
   }
 
+  /// Opens the StadiumCRUD screen in Edit Mode for modifying this stadium.
+  ///
+  /// After the edit screen is closed, this page automatically pops
+  /// to refresh the list on the previous screen.
   Future<void> _editStadium(BuildContext context) async {
     await Navigator.push(
       context,
@@ -36,6 +56,10 @@ class StadiumDetails extends StatelessWidget {
     }
   }
 
+  /// Builds the stadium image widget.
+  ///
+  /// If an image path is provided, the image is displayed inside a
+  /// bordered container. Otherwise, a placeholder icon is shown.
   Widget _buildImage() {
     if (stadium.imagePath != null && stadium.imagePath!.isNotEmpty) {
       return Container(

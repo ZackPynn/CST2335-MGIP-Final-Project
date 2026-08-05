@@ -2,22 +2,27 @@ import 'package:sqflite/sqflite.dart';
 import '../models/stadium.dart';
 import 'stadium_table.dart';
 
-/// Provides data access operations for the Stadium table.
+/// A data access object (DAO) responsible for performing all
+/// database operations related to [Stadium] records.
 ///
-/// The [StadiumDao] class handles all CRUD operations related to
-/// stadium records in the SQLite database. It converts between
-/// [Stadium] objects and database rows, ensuring a clean separation
-/// between the data layer and business logic.
+/// This class provides a clean abstraction over raw SQL queries,
+/// converting between database rows and strongly‑typed [Stadium]
+/// objects. It is used by the controller layer to keep database
+/// logic separate from UI and business logic.
 class StadiumDao {
-  /// The SQLite database instance used for executing queries.
+  /// The SQLite database instance used to execute all stadium queries.
   final Database db;
 
-  /// Creates a new [StadiumDao] with the provided database instance.
+  /// Creates a new [StadiumDao] using the provided SQLite [db] instance.
+  ///
+  /// The DAO does not manage database creation or schema setup; it
+  /// strictly performs CRUD operations on the stadium table.
   StadiumDao(this.db);
 
-  /// Inserts a new [Stadium] record into the database.
+  /// Inserts a new [stadium] into the database.
   ///
-  /// Returns the newly generated stadium ID.
+  /// Returns the auto‑generated ID of the newly inserted stadium.
+  /// If a conflict occurs, the existing row is replaced.
   Future<int> insertStadium(Stadium stadium) async {
     return await db.insert(
       StadiumTable.tableName,
@@ -26,9 +31,12 @@ class StadiumDao {
     );
   }
 
-  /// Updates an existing [Stadium] record in the database.
+  /// Updates an existing [stadium] record in the database.
   ///
   /// The [stadium] must contain a valid [Stadium.id] value.
+  /// Returns the number of rows affected (typically `1`).
+  ///
+  /// Throws an [ArgumentError] if the stadium has no ID.
   Future<int> updateStadium(Stadium stadium) async {
     if (stadium.id == null) {
       throw ArgumentError('Cannot update a stadium without an ID.');
@@ -42,7 +50,9 @@ class StadiumDao {
     );
   }
 
-  /// Deletes a stadium record from the database using its ID.
+  /// Deletes the stadium with the given [id] from the database.
+  ///
+  /// Returns the number of rows removed (typically `1`).
   Future<int> deleteStadium(int id) async {
     return await db.delete(
       StadiumTable.tableName,
@@ -51,9 +61,10 @@ class StadiumDao {
     );
   }
 
-  /// Retrieves a single [Stadium] record by its ID.
+  /// Retrieves a single stadium record by its unique [id].
   ///
-  /// Returns `null` if no matching stadium is found.
+  /// Returns a [Stadium] object if found, or `null` if no matching
+  /// record exists in the database.
   Future<Stadium?> getStadiumById(int id) async {
     final List<Map<String, dynamic>> results = await db.query(
       StadiumTable.tableName,
@@ -68,9 +79,10 @@ class StadiumDao {
     return Stadium.fromMap(results.first);
   }
 
-  /// Retrieves all stadium records from the database.
+  /// Retrieves all stadium records stored in the database.
   ///
-  /// Returns a list of [Stadium] objects.
+  /// Returns a list of [Stadium] objects. If the table is empty,
+  /// an empty list is returned.
   Future<List<Stadium>> getAllStadiums() async {
     final List<Map<String, dynamic>> results =
     await db.query(StadiumTable.tableName);
