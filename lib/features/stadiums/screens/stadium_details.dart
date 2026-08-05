@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/localization_service.dart';
+
 import '../controllers/stadium_controller.dart';
 import '../models/stadium.dart';
 import 'stadium_CRUD.dart';
@@ -31,7 +33,11 @@ class StadiumDetails extends StatelessWidget {
   /// the navigation stack if the context is still mounted.
   Future<void> _deleteStadium(BuildContext context) async {
     await controller.deleteStadium(stadium.id!);
+
     if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("snackbar_deleted"))),
+      );
       Navigator.pop(context);
     }
   }
@@ -86,6 +92,11 @@ class StadiumDetails extends StatelessWidget {
     );
   }
 
+  /// Toggles between American and British English.
+  void _toggleLanguage() {
+    LocalizationService().toggleLanguage();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -103,6 +114,10 @@ class StadiumDetails extends StatelessWidget {
         elevation: 2,
         actions: [
           IconButton(
+            icon: const Icon(Icons.language, color: Color(0xFFFF7F27)),
+            onPressed: _toggleLanguage,
+          ),
+          IconButton(
             icon: const Icon(Icons.edit, color: Color(0xFFFF7F27)),
             onPressed: () => _editStadium(context),
           ),
@@ -112,6 +127,7 @@ class StadiumDetails extends StatelessWidget {
           ),
         ],
       ),
+
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(
@@ -131,7 +147,7 @@ class StadiumDetails extends StatelessWidget {
             const SizedBox(height: 16),
 
             Text(
-              'Location: ${stadium.location}',
+              "${tr("stadium_location")}: ${stadium.location}",
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 20,
@@ -141,7 +157,7 @@ class StadiumDetails extends StatelessWidget {
             const SizedBox(height: 12),
 
             Text(
-              'Capacity: ${stadium.capacity}',
+              "${tr("stadium_capacity")}: ${stadium.capacity}",
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 20,

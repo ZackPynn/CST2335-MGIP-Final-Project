@@ -1,0 +1,38 @@
+{
+  "stadiums_title": "Stadiums (UK)",
+
+  "add_stadium": "Add Stadium",
+  "edit_stadium": "Edit Stadium",
+  "save_changes": "Save Changes",
+  "delete_stadium": "Delete Stadium",
+
+  "stadium_name": "Stadium Name (UK)",
+  "stadium_location": "Location (UK)",
+  "stadium_capacity": "Capacity (UK)",
+  "stadium_image_path": "Image Path",
+  "stadium_year_built": "Year Built (UK)",
+
+  "no_stadiums_found": "No stadiums found.",
+
+  "dialog_reuse_title": "Reuse Previous Stadium?",
+  "dialog_reuse_message": "A previously created stadium was found. Do you want to copy its information into this new entry, or start with a blank page?",
+
+  "copy_previous": "Copy Previous",
+  "start_blank": "Start Blank",
+
+  "help_title": "How to Use Stadium Editor",
+  "help_message": "• Add Mode: Fill all fields and press Add Stadium.\n• View Mode: Shows stadium details.\n• Edit Mode: Press the edit icon to modify fields.\n• Delete: Use the delete icon or delete button.\n• All fields are required.\n• When adding, you can copy the previous stadium's data.",
+
+  "snackbar_added": "Stadium added successfully",
+  "snackbar_updated": "Stadium updated successfully",
+  "snackbar_deleted": "Stadium deleted",
+  "snackbar_failed_save": "Failed to save stadium",
+  "snackbar_failed_delete": "Failed to delete stadium",
+
+  "enter_name": "Enter a name",
+  "enter_location": "Enter a location",
+  "enter_capacity": "Enter a capacity",
+  "enter_valid_capacity": "Enter a valid positive number",
+  "enter_year_built": "Enter the year built",
+  "enter_valid_year": "Enter a valid year"
+}

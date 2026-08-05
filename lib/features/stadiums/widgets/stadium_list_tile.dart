@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/localization_service.dart';
 import '../models/stadium.dart';
 
 /// A reusable list tile widget for displaying a single [Stadium] entry.
@@ -55,7 +56,7 @@ class StadiumListTile extends StatelessWidget {
           ),
         ),
         subtitle: Text(
-          '${stadium.location} • Capacity: ${stadium.capacity} • Built: ${stadium.yearBuilt}',
+          '${stadium.location} • ${tr("stadium_capacity")}: ${stadium.capacity} • ${tr("stadium_year_built")}: ${stadium.yearBuilt}',
           style: const TextStyle(
             fontSize: 14,
             color: Colors.white,

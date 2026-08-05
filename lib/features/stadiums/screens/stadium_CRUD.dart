@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../core/localization/localization_service.dart';
 
 import '../controllers/stadium_controller.dart';
 import '../models/stadium.dart';
@@ -150,31 +151,29 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Colors.grey.shade900,
-        title: const Text(
-          'Reuse Previous Stadium?',
-          style: TextStyle(
+        title: Text(
+          tr("dialog_reuse_title"),
+          style: const TextStyle(
             color: Color(0xFFFF7F27),
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: const Text(
-          'A previously created stadium was found.\n\n'
-              'Do you want to copy its information into this new entry,\n'
-              'or start with a blank page?',
-          style: TextStyle(color: Colors.white),
+        content: Text(
+          tr("dialog_reuse_message"),
+          style: const TextStyle(color: Colors.white),
         ),
         actions: [
           TextButton(
-            child: const Text(
-              'Start Blank',
-              style: TextStyle(color: Color(0xFFFF7F27)),
+            child: Text(
+              tr("start_blank"),
+              style: const TextStyle(color: Color(0xFFFF7F27)),
             ),
             onPressed: () => Navigator.pop(context),
           ),
           TextButton(
-            child: const Text(
-              'Copy Previous',
-              style: TextStyle(color: Color(0xFFFF7F27)),
+            child: Text(
+              tr("copy_previous"),
+              style: const TextStyle(color: Color(0xFFFF7F27)),
             ),
             onPressed: () {
               _nameController.text = last['name'] ?? '';
@@ -205,20 +204,20 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
         await widget.controller.addStadium(stadium);
         await _saveLastStadium(stadium);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Stadium added successfully')),
+          SnackBar(content: Text(tr("snackbar_added"))),
         );
       } else {
         await widget.controller.updateStadium(stadium);
         await _saveLastStadium(stadium);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Stadium updated successfully')),
+          SnackBar(content: Text(tr("snackbar_updated"))),
         );
       }
 
       if (mounted) Navigator.pop(context);
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to save stadium')),
+        SnackBar(content: Text(tr("snackbar_failed_save"))),
       );
     }
   }
@@ -232,12 +231,12 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
     try {
       await widget.controller.deleteStadium(widget.stadium!.id!);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Stadium deleted')),
+        SnackBar(content: Text(tr("snackbar_deleted"))),
       );
       if (mounted) Navigator.pop(context);
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to delete stadium')),
+        SnackBar(content: Text(tr("snackbar_failed_delete"))),
       );
     }
   }
@@ -248,26 +247,23 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Colors.grey.shade900,
-        title: const Text(
-          'How to Use Stadium Editor',
-          style: TextStyle(
+        title: Text(
+          tr("help_title"),
+          style: const TextStyle(
             color: Color(0xFFFF7F27),
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: const Text(
-          '• Add Mode: Fill all fields and press Add Stadium.\n'
-              '• View Mode: Shows stadium details.\n'
-              '• Edit Mode: Press the edit icon to modify fields.\n'
-              '• Delete: Use the delete icon or delete button.\n'
-              '• All fields are required.\n'
-              '• When adding, you can copy the previous stadium\'s data.',
-          style: TextStyle(color: Colors.white),
+        content: Text(
+          tr("help_message"),
+          style: const TextStyle(color: Colors.white),
         ),
         actions: [
           TextButton(
-            child: const Text('OK',
-                style: TextStyle(color: Color(0xFFFF7F27))),
+            child: const Text(
+              'OK',
+              style: TextStyle(color: Color(0xFFFF7F27)),
+            ),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -288,7 +284,7 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
       controller: controller,
       style: const TextStyle(color: Color(0xFFFF7F27)),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: tr(label),
         labelStyle: const TextStyle(color: Color(0xFFFF7F27)),
         enabledBorder: const OutlineInputBorder(
           borderSide: BorderSide(color: Colors.black, width: 2),
@@ -308,7 +304,7 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          tr(label),
           style: const TextStyle(
             color: Color(0xFFFF7F27),
             fontSize: 16,
@@ -325,12 +321,17 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
     );
   }
 
+  /// Toggles between American and British English.
+  void _toggleLanguage() {
+    LocalizationService().toggleLanguage();
+  }
+
   @override
   Widget build(BuildContext context) {
     final title = _isAddMode
-        ? 'Add Stadium'
+        ? tr("add_stadium")
         : _isEditMode
-        ? 'Edit Stadium'
+        ? tr("edit_stadium")
         : widget.stadium!.name;
 
     return Scaffold(
@@ -348,36 +349,38 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
         elevation: 2,
         actions: [
           IconButton(
-            icon: const Icon(Icons.help_outline,
-                color: Color(0xFFFF7F27)),
+            icon: const Icon(Icons.language, color: Color(0xFFFF7F27)),
+            onPressed: _toggleLanguage,
+          ),
+          IconButton(
+            icon: const Icon(Icons.help_outline, color: Color(0xFFFF7F27)),
             onPressed: _showInstructions,
           ),
           if (_isViewMode)
             IconButton(
-              icon: const Icon(Icons.edit,
-                  color: Color(0xFFFF7F27)),
+              icon: const Icon(Icons.edit, color: Color(0xFFFF7F27)),
               onPressed: () => setState(() => _isEditMode = true),
             ),
           if (_isViewMode)
             IconButton(
-              icon: const Icon(Icons.delete,
-                  color: Color(0xFFFF7F27)),
+              icon: const Icon(Icons.delete, color: Color(0xFFFF7F27)),
               onPressed: _deleteStadium,
             ),
         ],
       ),
+
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: _isViewMode
             ? ListView(
           children: [
-            _buildViewText('Stadium Name', widget.stadium!.name),
-            _buildViewText('Location', widget.stadium!.location),
+            _buildViewText("stadium_name", widget.stadium!.name),
+            _buildViewText("stadium_location", widget.stadium!.location),
             _buildViewText(
-                'Capacity', widget.stadium!.capacity.toString()),
+                "stadium_capacity", widget.stadium!.capacity.toString()),
             _buildViewText(
-                'Image Path', widget.stadium!.imagePath ?? ''),
-            _buildViewText('Year Built',
+                "stadium_image_path", widget.stadium!.imagePath ?? ''),
+            _buildViewText("stadium_year_built",
                 widget.stadium!.yearBuilt.toString()),
           ],
         )
@@ -387,31 +390,31 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
             children: [
               _buildTextField(
                 controller: _nameController,
-                label: 'Stadium Name',
+                label: "stadium_name",
                 validator: (v) =>
-                v == null || v.isEmpty ? 'Enter a name' : null,
+                v == null || v.isEmpty ? tr("enter_name") : null,
               ),
               const SizedBox(height: 16),
 
               _buildTextField(
                 controller: _locationController,
-                label: 'Location',
+                label: "stadium_location",
                 validator: (v) =>
-                v == null || v.isEmpty ? 'Enter a location' : null,
+                v == null || v.isEmpty ? tr("enter_location") : null,
               ),
               const SizedBox(height: 16),
 
               _buildTextField(
                 controller: _capacityController,
-                label: 'Capacity',
+                label: "stadium_capacity",
                 keyboardType: TextInputType.number,
                 validator: (v) {
                   if (v == null || v.isEmpty) {
-                    return 'Enter a capacity';
+                    return tr("enter_capacity");
                   }
                   final parsed = int.tryParse(v);
                   if (parsed == null || parsed <= 0) {
-                    return 'Enter a valid positive number';
+                    return tr("enter_valid_capacity");
                   }
                   return null;
                 },
@@ -420,24 +423,24 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
 
               _buildTextField(
                 controller: _imagePathController,
-                label: 'Image Path (optional)',
+                label: "stadium_image_path",
                 validator: (v) => null,
               ),
               const SizedBox(height: 16),
 
               _buildTextField(
                 controller: _yearBuiltController,
-                label: 'Year Built',
+                label: "stadium_year_built",
                 keyboardType: TextInputType.number,
                 validator: (v) {
                   if (v == null || v.isEmpty) {
-                    return 'Enter the year built';
+                    return tr("enter_year_built");
                   }
                   final parsed = int.tryParse(v);
                   if (parsed == null ||
                       parsed < 1800 ||
                       parsed > 2100) {
-                    return 'Enter a valid year';
+                    return tr("enter_valid_year");
                   }
                   return null;
                 },
@@ -448,12 +451,14 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFFF7F27),
                   foregroundColor: Colors.black,
-                  padding:
-                  const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: _saveStadium,
                 child: Text(
-                    _isAddMode ? 'Add Stadium' : 'Save Changes'),
+                  _isAddMode
+                      ? tr("add_stadium")
+                      : tr("save_changes"),
+                ),
               ),
 
               if (_isEditMode) const SizedBox(height: 12),
@@ -463,11 +468,10 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   onPressed: _deleteStadium,
-                  child: const Text('Delete Stadium'),
+                  child: Text(tr("delete_stadium")),
                 ),
             ],
           ),

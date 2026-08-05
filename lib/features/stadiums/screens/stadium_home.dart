@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/localization_service.dart';
 import '../controllers/stadium_controller.dart';
 import '../models/stadium.dart';
 import '../widgets/stadium_list_tile.dart';
@@ -55,8 +56,8 @@ class _StadiumHomeState extends State<StadiumHome> {
       setState(() => _isLoading = false);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to load stadiums'),
+        SnackBar(
+          content: Text(tr("snackbar_failed_save")),
         ),
       );
     }
@@ -101,7 +102,7 @@ class _StadiumHomeState extends State<StadiumHome> {
     await widget.controller.deleteStadium(id);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Stadium deleted')),
+      SnackBar(content: Text(tr("snackbar_deleted"))),
     );
 
     await _loadStadiums();
@@ -113,20 +114,16 @@ class _StadiumHomeState extends State<StadiumHome> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Colors.grey.shade900,
-        title: const Text(
-          'How to Use Stadium Manager',
-          style: TextStyle(
+        title: Text(
+          tr("help_title"),
+          style: const TextStyle(
             color: Color(0xFFFF7F27),
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: const Text(
-          '• Tap the + button to add a new stadium.\n'
-              '• Tap any stadium in the list to view its details.\n'
-              '• From the view screen, you can edit or delete the stadium.\n'
-              '• All stadiums are saved to the database and reload automatically.\n'
-              '• Use the delete icon in the list to remove a stadium quickly.',
-          style: TextStyle(color: Colors.white),
+        content: Text(
+          tr("help_message"),
+          style: const TextStyle(color: Colors.white),
         ),
         actions: [
           TextButton(
@@ -141,14 +138,19 @@ class _StadiumHomeState extends State<StadiumHome> {
     );
   }
 
+  /// Toggles between American and British English.
+  void _toggleLanguage() {
+    LocalizationService().toggleLanguage();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey.shade900,
       appBar: AppBar(
-        title: const Text(
-          'Stadiums',
-          style: TextStyle(
+        title: Text(
+          tr("stadiums_title"),
+          style: const TextStyle(
             color: Color(0xFFFF7F27),
             fontWeight: FontWeight.bold,
           ),
@@ -157,6 +159,10 @@ class _StadiumHomeState extends State<StadiumHome> {
         foregroundColor: const Color(0xFFFF7F27),
         elevation: 2,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.language, color: Color(0xFFFF7F27)),
+            onPressed: _toggleLanguage,
+          ),
           IconButton(
             icon: const Icon(Icons.help_outline, color: Color(0xFFFF7F27)),
             onPressed: _showInstructions,
@@ -169,10 +175,10 @@ class _StadiumHomeState extends State<StadiumHome> {
         child: CircularProgressIndicator(color: Color(0xFFFF7F27)),
       )
           : _stadiums.isEmpty
-          ? const Center(
+          ? Center(
         child: Text(
-          'No stadiums found.',
-          style: TextStyle(
+          tr("no_stadiums_found"),
+          style: const TextStyle(
             fontSize: 18,
             color: Color(0xFFFF7F27),
           ),
