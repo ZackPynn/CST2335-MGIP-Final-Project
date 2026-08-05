@@ -2,7 +2,8 @@
 ///
 /// The [Stadium] model defines the core data structure used throughout
 /// the Stadium feature. It includes fields for identification, naming,
-/// location, capacity, and an optional image path for UI display.
+/// location, capacity, an optional image path for UI display, and the
+/// year the stadium was built.
 ///
 /// This model supports conversion to and from `Map<String, dynamic>`
 /// to allow seamless integration with SQLite database operations.
@@ -22,16 +23,21 @@ class Stadium {
   /// Optional path to an image asset representing the stadium.
   final String? imagePath;
 
+  /// The year the stadium was built.
+  final int yearBuilt;
+
   /// Creates a new [Stadium] instance.
   ///
   /// The [id] may be `null` when creating a new stadium before it is
   /// inserted into the database. The [imagePath] is optional and may
-  /// be used for UI display purposes.
+  /// be used for UI display purposes. The [yearBuilt] must always be
+  /// provided and represents the construction year of the stadium.
   Stadium({
     this.id,
     required this.name,
     required this.location,
     required this.capacity,
+    required this.yearBuilt,
     this.imagePath,
   });
 
@@ -46,6 +52,7 @@ class Stadium {
       'location': location,
       'capacity': capacity,
       'imagePath': imagePath,
+      'yearBuilt': yearBuilt,
     };
   }
 
@@ -59,6 +66,7 @@ class Stadium {
       location: map['location'] as String,
       capacity: map['capacity'] as int,
       imagePath: map['imagePath'] as String?,
+      yearBuilt: map['yearBuilt'] as int,
     );
   }
 }

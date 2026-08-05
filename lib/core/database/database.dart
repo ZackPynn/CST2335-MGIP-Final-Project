@@ -2,6 +2,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../features/stadiums/data/stadium_table.dart';
+
 class AppDatabase {
   static Future<Database> getDatabase() async {
     final directory = await getApplicationDocumentsDirectory();
@@ -11,6 +13,7 @@ class AppDatabase {
       path,
       version: 1,
       onCreate: (db, version) async {
+        // Players table
         await db.execute('''
           CREATE TABLE players (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,6 +24,9 @@ class AppDatabase {
             teamId TEXT NOT NULL
           )
         ''');
+
+        // Stadiums table
+        await db.execute(StadiumTable.createTable);
       },
     );
   }

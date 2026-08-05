@@ -23,17 +23,22 @@ class StadiumTable {
   /// Column name for the optional image path used for UI display.
   static const String colImagePath = 'imagePath';
 
+  /// Column name for the year the stadium was built.
+  static const String colYearBuilt = 'yearBuilt';
+
   /// SQL statement used to create the stadium table.
   ///
   /// This table stores basic information about stadiums, including
-  /// their name, location, seating capacity, and an optional image path.
+  /// their name, location, seating capacity, image path, and the
+  /// year the stadium was constructed.
   static const String createTable = '''
     CREATE TABLE $tableName (
       $colId INTEGER PRIMARY KEY AUTOINCREMENT,
       $colName TEXT NOT NULL,
       $colLocation TEXT NOT NULL,
       $colCapacity INTEGER NOT NULL,
-      $colImagePath TEXT
+      $colImagePath TEXT,
+      $colYearBuilt INTEGER NOT NULL
     );
   ''';
 }
