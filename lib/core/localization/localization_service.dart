@@ -3,46 +3,42 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// A global localization service that loads JSON language files
-/// from any feature folder and exposes a simple `tr(key)` function.
+/// A global localization manager that loads language JSON files from all
+/// feature modules and exposes a unified translation function.
 ///
-/// This service supports:
-/// - American English (default)
-/// - British English
-/// - Secure storage for remembering the selected language
-/// - Automatic UI refresh using ChangeNotifier
-///
-/// Each feature (players, stadiums, teams, games) keeps its own
-/// `lang_supp/en_US.json` and `lang_supp/en_GB.json` files.
-///
-/// The service loads ALL JSON files from ALL features and merges them
-/// into a single in‑memory map.
+/// This service supports multiple English variants and remembers the user's
+/// selected language using encrypted storage. It notifies listeners whenever
+/// the language changes so the UI can update automatically.
 class LocalizationService extends ChangeNotifier {
   static final LocalizationService _instance = LocalizationService._internal();
+
+  /// Returns the singleton instance of the localization service.
   factory LocalizationService() => _instance;
 
   LocalizationService._internal();
 
-  /// Secure storage for remembering the selected language.
+  /// Secure storage used to persist the selected language across launches.
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
-  /// The currently selected language code.
+  /// The currently active language code (e.g., `"en_US"` or `"en_GB"`).
   String _currentLang = "en_US";
 
-  /// All loaded key/value pairs from all JSON files.
+  /// A merged map containing all loaded translation key/value pairs.
   final Map<String, dynamic> _localizedValues = {};
 
-  /// Returns the current language code.
+  /// Returns the language code currently in use.
   String get currentLang => _currentLang;
 
-  /// Loads the saved language from secure storage and then loads all JSON files.
+  /// Initializes the localization system by loading the saved language
+  /// preference and then loading all available translation files.
   Future<void> init() async {
     _currentLang = await _storage.read(key: "app_language") ?? "en_US";
     await _loadAllFeatureJson();
     notifyListeners();
   }
 
-  /// Toggles between American and British English.
+  /// Switches between American and British English, saves the new language
+  /// preference, reloads all translation files, and refreshes the UI.
   Future<void> toggleLanguage() async {
     _currentLang = _currentLang == "en_US" ? "en_GB" : "en_US";
     await _storage.write(key: "app_language", value: _currentLang);
@@ -50,9 +46,8 @@ class LocalizationService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Loads JSON files from all feature folders.
-  ///
-  /// You can add more features here as your project grows.
+  /// Loads translation JSON files from all feature modules and merges them
+  /// into a single in‑memory map. Missing files are ignored safely.
   Future<void> _loadAllFeatureJson() async {
     _localizedValues.clear();
 
@@ -70,19 +65,18 @@ class LocalizationService extends ChangeNotifier {
         final Map<String, dynamic> jsonMap = json.decode(jsonString);
         _localizedValues.addAll(jsonMap);
       } catch (_) {
-        // Ignore missing files — not all features may exist yet.
+        // Missing files are ignored intentionally.
       }
     }
   }
 
-  /// Returns the localized string for the given key.
-  ///
-  /// If the key does not exist, the key itself is returned.
+  /// Returns the localized string for the given [key]. If the key does not
+  /// exist in the loaded translation map, the key itself is returned.
   String tr(String key) {
     return _localizedValues[key] ?? key;
   }
 }
 
-/// A global helper function so you can simply call:
-/// `tr("stadium_name")` anywhere in your UI.
+/// A global helper function that forwards translation requests to the
+/// [LocalizationService] singleton.
 String tr(String key) => LocalizationService().tr(key);

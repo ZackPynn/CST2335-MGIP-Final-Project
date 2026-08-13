@@ -1,42 +1,36 @@
-/// A data model representing a stadium within the application.
+/// Represents a stadium stored in the application's database.
 ///
-/// The [Stadium] class defines the core structure used throughout the
-/// stadium feature. It stores identifying information, location details,
-/// seating capacity, an optional image path for UI display, and the year
-/// the stadium was constructed.
-///
-/// This model also supports conversion to and from `Map<String, dynamic>`
-/// to enable seamless integration with SQLite database operations.
+/// A stadium contains identifying information, location details,
+/// seating capacity, an optional image path for UI display, and the
+/// year it was constructed. This model supports conversion to and
+/// from map structures for SQLite operations.
 class Stadium {
-  /// The unique identifier for the stadium.
+  /// The auto‑incremented identifier assigned by the database.
   ///
-  /// This value is `null` when creating a new stadium before it is
-  /// inserted into the database. Once stored, the database assigns
-  /// an auto‑incrementing ID.
+  /// This value is `null` for stadiums that have not yet been inserted.
   final int? id;
 
   /// The name of the stadium.
   final String name;
 
-  /// The city or region where the stadium is located.
+  /// The location or address of the stadium.
   final String location;
 
   /// The seating capacity of the stadium.
   final int capacity;
 
-  /// Optional path to an image asset or file representing the stadium.
+  /// Optional path to an image representing the stadium.
   ///
   /// This value may be `null` if no image is provided.
   final String? imagePath;
 
-  /// The year the stadium was built.
+  /// The year the stadium was constructed.
   final int yearBuilt;
 
-  /// Creates a new [Stadium] instance with the provided field values.
+  /// Creates a new [Stadium] instance.
   ///
-  /// The [id] may be `null` for new stadiums that have not yet been
-  /// inserted into the database. The [imagePath] is optional and may
-  /// be used for UI display purposes.
+  /// The [id] is optional for new stadiums. The [imagePath] may be omitted
+  /// when no image is available.
   Stadium({
     this.id,
     required this.name,
@@ -46,10 +40,10 @@ class Stadium {
     this.imagePath,
   });
 
-  /// Converts this [Stadium] instance into a `Map<String, dynamic>`.
+  /// Converts this stadium into a map compatible with the `stadiums` table.
   ///
-  /// This map format is used when inserting or updating stadium records
-  /// in the SQLite database.
+  /// The returned map can be passed directly to SQLite insert or update
+  /// operations.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -61,11 +55,9 @@ class Stadium {
     };
   }
 
-  /// Creates a [Stadium] instance from a `Map<String, dynamic>` retrieved
-  /// from the database.
+  /// Creates a [Stadium] instance from a database row.
   ///
-  /// This factory constructor is used when reading stadium records from
-  /// SQLite query results.
+  /// The [map] must contain keys matching the `stadiums` table columns.
   factory Stadium.fromMap(Map<String, dynamic> map) {
     return Stadium(
       id: map['id'] as int?,

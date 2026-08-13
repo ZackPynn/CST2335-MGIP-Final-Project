@@ -1,25 +1,36 @@
 import '../db/game_dao.dart';
 import '../models/game.dart';
 
-/// Sits between the Games screens and the [GameDao], exposing simple,
-/// intention-revealing methods to the UI so the widgets never talk to the
-/// database directly.
+/// Provides high‑level operations for managing [Game] entities.
+///
+/// This controller acts as an intermediary between the UI layer and the
+/// underlying [GameDao], ensuring that widgets never interact with the
+/// database directly. It exposes simple methods for loading, inserting,
+/// updating, and deleting game records.
 class GameController {
-  /// The data access object used for all persistence.
+  /// The data access object responsible for all game persistence operations.
   final GameDao dao;
 
-  /// Creates a controller backed by [dao].
+  /// Creates a new controller backed by the provided [dao].
   GameController(this.dao);
 
-  /// Loads every game from the database for the list view.
+  /// Retrieves all stored games from the database.
+  ///
+  /// Returns a list of [Game] objects ordered by date and identifier.
   Future<List<Game>> loadGames() => dao.getGames();
 
-  /// Adds a brand-new [game] to the database.
+  /// Inserts a new [game] into the database.
+  ///
+  /// The game must contain valid values for all required fields.
   Future<void> addGame(Game game) => dao.insertGame(game);
 
-  /// Persists edits made to an existing [game].
+  /// Updates an existing [game] in the database.
+  ///
+  /// The game must contain a valid identifier corresponding to an existing row.
   Future<void> updateGame(Game game) => dao.updateGame(game);
 
-  /// Removes the game identified by [id] from the database.
+  /// Deletes the game associated with the given [id].
+  ///
+  /// Removes the corresponding row from the database permanently.
   Future<void> deleteGame(int id) => dao.deleteGame(id);
 }

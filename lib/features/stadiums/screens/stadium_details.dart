@@ -5,17 +5,13 @@ import '../controllers/stadium_controller.dart';
 import '../models/stadium.dart';
 import 'stadium_CRUD.dart';
 
-/// A screen that displays detailed information about a single [Stadium].
+/// Displays detailed information about a single [Stadium].
 ///
-/// This page shows the stadium’s image (if available), name, location,
-/// and capacity. From here, the user can:
-/// - Edit the stadium (opens the StadiumCRUD screen)
-/// - Delete the stadium
-///
-/// The screen uses the same black/orange/grey theme as the rest of the
-/// Stadium feature for visual consistency.
+/// This screen shows the stadium’s image (if available), name, location,
+/// seating capacity, construction year, and identifier. It also provides
+/// actions for editing, deleting, and switching languages.
 class StadiumDetails extends StatelessWidget {
-  /// The stadium whose details are being displayed.
+  /// The stadium whose details are displayed.
   final Stadium stadium;
 
   /// Controller used to perform edit and delete operations.
@@ -29,8 +25,7 @@ class StadiumDetails extends StatelessWidget {
 
   /// Deletes the current stadium and returns to the previous screen.
   ///
-  /// This method calls the controller’s delete function and then pops
-  /// the navigation stack if the context is still mounted.
+  /// A snackbar is shown to confirm the deletion.
   Future<void> _deleteStadium(BuildContext context) async {
     await controller.deleteStadium(stadium.id!);
 
@@ -42,10 +37,10 @@ class StadiumDetails extends StatelessWidget {
     }
   }
 
-  /// Opens the StadiumCRUD screen in Edit Mode for modifying this stadium.
+  /// Opens the stadium editor in edit mode.
   ///
-  /// After the edit screen is closed, this page automatically pops
-  /// to refresh the list on the previous screen.
+  /// After returning from the editor, this screen closes to allow the
+  /// parent list to refresh.
   Future<void> _editStadium(BuildContext context) async {
     await Navigator.push(
       context,
@@ -64,8 +59,8 @@ class StadiumDetails extends StatelessWidget {
 
   /// Builds the stadium image widget.
   ///
-  /// If an image path is provided, the image is displayed inside a
-  /// bordered container. Otherwise, a placeholder icon is shown.
+  /// If an image path is provided, the image is displayed inside a styled
+  /// container. Otherwise, a placeholder icon is shown.
   Widget _buildImage() {
     if (stadium.imagePath != null && stadium.imagePath!.isNotEmpty) {
       return Container(
@@ -92,7 +87,7 @@ class StadiumDetails extends StatelessWidget {
     );
   }
 
-  /// Toggles between American and British English.
+  /// Toggles the active language between American and British English.
   void _toggleLanguage() {
     LocalizationService().toggleLanguage();
   }
@@ -127,14 +122,12 @@ class StadiumDetails extends StatelessWidget {
           ),
         ],
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(
           children: [
             Center(child: _buildImage()),
             const SizedBox(height: 24),
-
             Text(
               stadium.name,
               textAlign: TextAlign.center,
@@ -144,8 +137,18 @@ class StadiumDetails extends StatelessWidget {
                 color: Color(0xFFFF7F27),
               ),
             ),
+            const SizedBox(height: 12),
+            Center(
+              child: Text(
+                'id: ${stadium.id ?? "-"}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
-
             Text(
               "${tr("stadium_location")}: ${stadium.location}",
               textAlign: TextAlign.center,
@@ -155,7 +158,6 @@ class StadiumDetails extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-
             Text(
               "${tr("stadium_capacity")}: ${stadium.capacity}",
               textAlign: TextAlign.center,
@@ -164,6 +166,16 @@ class StadiumDetails extends StatelessWidget {
                 color: Color(0xFFFF7F27),
               ),
             ),
+            const SizedBox(height: 12),
+            Text(
+              "${tr("stadium_year_built")}: ${stadium.yearBuilt}",
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                color: Colors.white70,
+              ),
+            ),
+            const SizedBox(height: 24),
           ],
         ),
       ),

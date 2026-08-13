@@ -2,32 +2,20 @@ import 'package:flutter/material.dart';
 import '../../../core/localization/localization_service.dart';
 import '../models/stadium.dart';
 
-/// A reusable list tile widget for displaying a single [Stadium] entry.
+/// A reusable list tile widget for displaying a single [Stadium].
 ///
-/// This widget is used in the stadium list on the StadiumHome screen.
-/// It shows:
-/// - A small stadium image (or placeholder icon)
-/// - Stadium name
-/// - Stadium location, capacity, and year built
-///
-/// It also supports:
-/// - Tapping the tile to view/edit the stadium
-/// - A delete icon for quick removal
-///
-/// The tile follows the same black/orange/grey theme used throughout
-/// the Stadium feature.
+/// The tile shows the stadium’s image (or a placeholder), name, location,
+/// seating capacity, construction year, and identifier. It follows the
+/// black/orange/grey theme used throughout the stadium feature and supports
+/// tap and delete actions.
 class StadiumListTile extends StatelessWidget {
   /// The stadium displayed in this tile.
   final Stadium stadium;
 
   /// Callback triggered when the tile is tapped.
-  ///
-  /// Typically used to navigate to the StadiumCRUD view/edit screen.
   final VoidCallback? onTap;
 
   /// Callback triggered when the delete icon is pressed.
-  ///
-  /// Typically used to remove the stadium from the database.
   final VoidCallback? onDelete;
 
   const StadiumListTile({
@@ -55,31 +43,58 @@ class StadiumListTile extends StatelessWidget {
             color: Color(0xFFFF7F27),
           ),
         ),
-        subtitle: Text(
-          '${stadium.location} • ${tr("stadium_capacity")}: ${stadium.capacity} • ${tr("stadium_year_built")}: ${stadium.yearBuilt}',
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.white,
-          ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Text(
+              stadium.location,
+              style: const TextStyle(fontSize: 14, color: Colors.white70),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(
+                  '${tr("stadium_capacity")}: ${stadium.capacity}',
+                  style: const TextStyle(fontSize: 13, color: Colors.white60),
+                ),
+                Text(
+                  '${tr("stadium_year_built")}: ${stadium.yearBuilt}',
+                  style: const TextStyle(fontSize: 13, color: Colors.white60),
+                ),
+                Text(
+                  'id: ${stadium.id ?? "-"}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.white60,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         onTap: onTap,
         trailing: IconButton(
           icon: const Icon(Icons.delete, color: Color(0xFFFF7F27)),
           onPressed: onDelete,
         ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
     );
   }
 
-  /// Builds the small stadium image shown on the left side of the tile.
+  /// Builds the stadium image shown on the left side of the tile.
   ///
-  /// If an image path is provided, the image is displayed inside a
-  /// bordered container. Otherwise, a placeholder icon is shown.
+  /// If an image path is provided, a small thumbnail is displayed. Otherwise,
+  /// a placeholder icon is shown.
   Widget _buildImage() {
     if (stadium.imagePath != null && stadium.imagePath!.isNotEmpty) {
       return Container(
-        width: 50,
-        height: 50,
+        width: 56,
+        height: 56,
         decoration: BoxDecoration(
           border: Border.all(color: Colors.black, width: 2),
           borderRadius: BorderRadius.circular(8),
@@ -96,7 +111,7 @@ class StadiumListTile extends StatelessWidget {
 
     return const Icon(
       Icons.location_city,
-      size: 40,
+      size: 44,
       color: Color(0xFFFF7F27),
     );
   }

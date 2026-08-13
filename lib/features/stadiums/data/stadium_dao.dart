@@ -2,27 +2,22 @@ import 'package:sqflite/sqflite.dart';
 import '../models/stadium.dart';
 import 'stadium_table.dart';
 
-/// A data access object (DAO) responsible for performing all
-/// database operations related to [Stadium] records.
+/// Provides all SQLite operations for managing [Stadium] records.
 ///
-/// This class provides a clean abstraction over raw SQL queries,
-/// converting between database rows and strongly‑typed [Stadium]
-/// objects. It is used by the controller layer to keep database
-/// logic separate from UI and business logic.
+/// This data access object encapsulates creation, retrieval, updating,
+/// and deletion of stadium entries. It interacts directly with the
+/// database and converts raw rows into strongly typed [Stadium] objects.
 class StadiumDao {
-  /// The SQLite database instance used to execute all stadium queries.
+  /// The active SQLite database connection used for all operations.
   final Database db;
 
-  /// Creates a new [StadiumDao] using the provided SQLite [db] instance.
-  ///
-  /// The DAO does not manage database creation or schema setup; it
-  /// strictly performs CRUD operations on the stadium table.
+  /// Creates a new DAO instance bound to the provided [db] connection.
   StadiumDao(this.db);
 
   /// Inserts a new [stadium] into the database.
   ///
-  /// Returns the auto‑generated ID of the newly inserted stadium.
-  /// If a conflict occurs, the existing row is replaced.
+  /// Returns the auto‑generated identifier assigned to the inserted row.
+  /// Existing rows with conflicting identifiers are replaced.
   Future<int> insertStadium(Stadium stadium) async {
     return await db.insert(
       StadiumTable.tableName,
@@ -31,12 +26,12 @@ class StadiumDao {
     );
   }
 
-  /// Updates an existing [stadium] record in the database.
+  /// Updates an existing [stadium] in the database.
   ///
-  /// The [stadium] must contain a valid [Stadium.id] value.
-  /// Returns the number of rows affected (typically `1`).
+  /// The stadium must contain a valid identifier. Returns the number of
+  /// affected rows, typically `1` when the update succeeds.
   ///
-  /// Throws an [ArgumentError] if the stadium has no ID.
+  /// Throws an [ArgumentError] if the stadium does not have an identifier.
   Future<int> updateStadium(Stadium stadium) async {
     if (stadium.id == null) {
       throw ArgumentError('Cannot update a stadium without an ID.');
@@ -50,9 +45,9 @@ class StadiumDao {
     );
   }
 
-  /// Deletes the stadium with the given [id] from the database.
+  /// Deletes the stadium associated with the given [id].
   ///
-  /// Returns the number of rows removed (typically `1`).
+  /// Returns the number of removed rows, typically `1` when successful.
   Future<int> deleteStadium(int id) async {
     return await db.delete(
       StadiumTable.tableName,
@@ -61,12 +56,11 @@ class StadiumDao {
     );
   }
 
-  /// Retrieves a single stadium record by its unique [id].
+  /// Retrieves the stadium associated with the given [id].
   ///
-  /// Returns a [Stadium] object if found, or `null` if no matching
-  /// record exists in the database.
+  /// Returns a [Stadium] if found, or `null` if no matching record exists.
   Future<Stadium?> getStadiumById(int id) async {
-    final List<Map<String, dynamic>> results = await db.query(
+    final results = await db.query(
       StadiumTable.tableName,
       where: '${StadiumTable.colId} = ?',
       whereArgs: [id],
@@ -79,14 +73,12 @@ class StadiumDao {
     return Stadium.fromMap(results.first);
   }
 
-  /// Retrieves all stadium records stored in the database.
+  /// Retrieves all stored stadiums from the database.
   ///
-  /// Returns a list of [Stadium] objects. If the table is empty,
-  /// an empty list is returned.
+  /// Returns a list of [Stadium] objects. If no stadiums exist, an empty list
+  /// is returned.
   Future<List<Stadium>> getAllStadiums() async {
-    final List<Map<String, dynamic>> results =
-    await db.query(StadiumTable.tableName);
-
+    final results = await db.query(StadiumTable.tableName);
     return results.map((map) => Stadium.fromMap(map)).toList();
   }
 }

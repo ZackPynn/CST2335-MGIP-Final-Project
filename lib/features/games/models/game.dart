@@ -1,30 +1,30 @@
-/// Represents a single soccer game (a match between two teams at a stadium
-/// on a given date) as stored in the application's SQLite database.
+/// Represents a single soccer game stored in the application's database.
 ///
-/// Every field except [id] is required by the assignment: a game is defined by
-/// its [date], the [stadiumId] where it is played, and the two competing teams
-/// ([homeTeamId] and [awayTeamId]). Identifiers are stored as text so they match
-/// the free-form "ID number" the user types on the form.
+/// A game consists of a date, the identifier of the stadium where it is played,
+/// and the identifiers of both participating teams. All identifiers are stored
+/// as text to match the values entered by the user.
 class Game {
-  /// The auto-incremented primary key. `null` for a game that has not been
-  /// inserted into the database yet.
+  /// The auto‑incremented primary key assigned by the database.
+  ///
+  /// This value is `null` for games that have not yet been inserted.
   final int? id;
 
-  /// The date the game is played, stored in ISO format (`yyyy-MM-dd`) so it can
-  /// be sorted and re-formatted for different languages.
+  /// The date of the game in ISO format (`yyyy-MM-dd`).
   final String date;
 
-  /// The ID number of the stadium that hosts the game.
+  /// The identifier of the stadium where the game is played.
   final String stadiumId;
 
-  /// The ID number of the home team.
+  /// The identifier of the home team.
   final String homeTeamId;
 
-  /// The ID number of the away (visiting) team.
+  /// The identifier of the away team.
   final String awayTeamId;
 
-  /// Creates a [Game]. [id] is omitted for new games and supplied by the
-  /// database on insert.
+  /// Creates a new [Game] instance.
+  ///
+  /// The [id] is optional and typically omitted when creating a new game
+  /// before insertion into the database.
   Game({
     this.id,
     required this.date,
@@ -33,8 +33,10 @@ class Game {
     required this.awayTeamId,
   });
 
-  /// Converts this [Game] into a map whose keys match the `games` table columns
-  /// so it can be handed directly to sqflite's `insert`/`update`.
+  /// Converts this game into a map compatible with the `games` table schema.
+  ///
+  /// The returned map can be passed directly to SQLite insert or update
+  /// operations.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -45,7 +47,9 @@ class Game {
     };
   }
 
-  /// Rebuilds a [Game] from a database row returned by a query.
+  /// Creates a [Game] instance from a database row.
+  ///
+  /// The [map] must contain keys matching the `games` table columns.
   factory Game.fromMap(Map<String, dynamic> map) {
     return Game(
       id: map['id'] as int?,
@@ -56,8 +60,10 @@ class Game {
     );
   }
 
-  /// Returns a copy of this game with the given fields replaced. Used when the
-  /// user edits an existing game so the original object stays immutable.
+  /// Returns a new [Game] with updated fields.
+  ///
+  /// This method is used when editing an existing game while keeping the
+  /// original instance immutable.
   Game copyWith({
     int? id,
     String? date,

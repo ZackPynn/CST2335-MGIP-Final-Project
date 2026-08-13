@@ -201,20 +201,22 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
       final stadium = _buildStadiumObject();
 
       if (_isAddMode) {
-        await widget.controller.addStadium(stadium);
+        // Insert and return the inserted id to the caller
+        final insertedId = await widget.controller.addStadium(stadium);
         await _saveLastStadium(stadium);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr("snackbar_added"))),
         );
+
+        if (mounted) Navigator.pop(context, insertedId);
       } else {
         await widget.controller.updateStadium(stadium);
         await _saveLastStadium(stadium);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr("snackbar_updated"))),
         );
+        if (mounted) Navigator.pop(context);
       }
-
-      if (mounted) Navigator.pop(context);
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr("snackbar_failed_save"))),
@@ -455,9 +457,7 @@ class _StadiumCRUDState extends State<StadiumCRUD> {
                 ),
                 onPressed: _saveStadium,
                 child: Text(
-                  _isAddMode
-                      ? tr("add_stadium")
-                      : tr("save_changes"),
+                  _isAddMode ? tr("add_stadium") : tr("save_changes"),
                 ),
               ),
 

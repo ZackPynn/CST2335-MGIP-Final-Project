@@ -5,19 +5,14 @@ import '../models/stadium.dart';
 import '../widgets/stadium_list_tile.dart';
 import 'stadium_CRUD.dart';
 
-/// The main screen for managing all stadium entries.
+/// Displays all stadium entries stored in the database.
 ///
-/// This page displays a scrollable list of all stadiums stored in the
-/// database. Users can:
-/// - Add a new stadium using the floating action button.
-/// - Tap a stadium to view or edit its details.
-/// - Delete a stadium directly from the list.
-/// - Access usage instructions via the help icon.
-///
-/// The screen automatically reloads stadium data whenever returning
-/// from an add/edit operation, ensuring the list stays up‑to‑date.
+/// This screen provides a scrollable list of stadiums, along with actions
+/// for adding new stadiums, viewing details, editing, deleting, and accessing
+/// usage instructions. The list automatically refreshes after returning from
+/// add or edit operations.
 class StadiumHome extends StatefulWidget {
-  /// Controller responsible for performing all stadium operations.
+  /// Controller responsible for performing stadium operations.
   final StadiumController controller;
 
   const StadiumHome({super.key, required this.controller});
@@ -41,8 +36,8 @@ class _StadiumHomeState extends State<StadiumHome> {
 
   /// Loads all stadiums from the database and updates the UI.
   ///
-  /// Displays a loading spinner while fetching data. If an error occurs,
-  /// a snackbar is shown and the spinner is removed.
+  /// Displays a loading indicator while fetching data. If an error occurs,
+  /// a snackbar is shown and the loading indicator is removed.
   Future<void> _loadStadiums() async {
     setState(() => _isLoading = true);
 
@@ -56,33 +51,35 @@ class _StadiumHomeState extends State<StadiumHome> {
       setState(() => _isLoading = false);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tr("snackbar_failed_save")),
-        ),
+        SnackBar(content: Text(tr("snackbar_failed_save"))),
       );
     }
   }
 
-  /// Navigates to the StadiumCRUD screen in Add Mode.
+  /// Navigates to the stadium creation screen.
   ///
-  /// After returning, the stadium list is reloaded to reflect changes.
+  /// After returning, the stadium list is refreshed. If a new stadium was
+  /// created, its identifier is shown in a snackbar.
   Future<void> _navigateToAddStadium() async {
-    await Navigator.push(
+    final result = await Navigator.push<int?>(
       context,
       MaterialPageRoute(
-        builder: (_) => StadiumCRUD(
-          controller: widget.controller,
-        ),
+        builder: (_) => StadiumCRUD(controller: widget.controller),
       ),
     );
+
+    if (result != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Stadium added (id: $result)')),
+      );
+    }
 
     await _loadStadiums();
   }
 
-  /// Navigates to the StadiumCRUD screen in View/Edit Mode for the
-  /// selected [stadium].
+  /// Navigates to the stadium view/edit screen for the selected [stadium].
   ///
-  /// After returning, the stadium list is reloaded.
+  /// After returning, the stadium list is refreshed.
   Future<void> _navigateToView(Stadium stadium) async {
     await Navigator.push(
       context,
@@ -97,7 +94,7 @@ class _StadiumHomeState extends State<StadiumHome> {
     await _loadStadiums();
   }
 
-  /// Deletes the stadium with the given [id] and reloads the list.
+  /// Deletes the stadium with the given [id] and refreshes the list.
   Future<void> _deleteStadium(int id) async {
     await widget.controller.deleteStadium(id);
 
@@ -108,7 +105,7 @@ class _StadiumHomeState extends State<StadiumHome> {
     await _loadStadiums();
   }
 
-  /// Displays a help dialog explaining how to use the Stadium Manager.
+  /// Displays a help dialog explaining how to use the stadium manager.
   void _showInstructions() {
     showDialog(
       context: context,
@@ -138,7 +135,7 @@ class _StadiumHomeState extends State<StadiumHome> {
     );
   }
 
-  /// Toggles between American and British English.
+  /// Toggles the active language between American and British English.
   void _toggleLanguage() {
     LocalizationService().toggleLanguage();
   }
@@ -169,7 +166,6 @@ class _StadiumHomeState extends State<StadiumHome> {
           ),
         ],
       ),
-
       body: _isLoading
           ? const Center(
         child: CircularProgressIndicator(color: Color(0xFFFF7F27)),
@@ -195,7 +191,6 @@ class _StadiumHomeState extends State<StadiumHome> {
           );
         },
       ),
-
       floatingActionButton: FloatingActionButton(
         backgroundColor: const Color(0xFFFF7F27),
         foregroundColor: Colors.black,

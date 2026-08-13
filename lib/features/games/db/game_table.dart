@@ -1,12 +1,11 @@
-/// The name of the SQLite table that stores soccer games.
+/// The name of the SQLite table used to store game records.
 const String gamesTableName = 'games';
 
-/// SQL statement that creates the [gamesTableName] table.
+/// The SQL statement required to create the `games` table.
 ///
-/// `IF NOT EXISTS` lets the Games feature create its own table on demand
-/// without clashing with tables created by the other features that share the
-/// same database file. Identifiers are stored as `TEXT` to match the values the
-/// user types into the form.
+/// This table stores the date of the game, the stadium identifier,
+/// and the identifiers of both participating teams. All identifiers
+/// are stored as text to match the values entered by the user.
 const String createGamesTable = '''
 CREATE TABLE IF NOT EXISTS $gamesTableName (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
