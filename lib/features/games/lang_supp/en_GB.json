@@ -1,0 +1,19 @@
+{
+  "games_title": "Football Matches",
+  "add_game": "Add Match",
+  "edit_game": "Edit Match",
+  "game_details": "Match Details",
+  "date_hint": "Date (DD/MM/YYYY)",
+  "stadium_id": "Stadium ID",
+  "home_team_id": "Home Team ID",
+  "away_team_id": "Away Team ID",
+  "save_game": "Save Match",
+  "update_game": "Update Match",
+  "delete_game": "Delete Match",
+  "game_added": "Match added",
+  "game_updated": "Match updated",
+  "game_deleted": "Match deleted",
+  "no_games": "No matches yet. Tap + to add one.",
+  "language_changed": "Language set to British English",
+  "vs": "vs"
+}

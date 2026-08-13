@@ -1,33 +1,27 @@
 import 'package:flutter/material.dart';
-
 import 'package:final_temp/core/database/database.dart';
 import 'package:final_temp/features/players/db/player_dao.dart';
 import 'package:final_temp/features/players/controllers/player_controller.dart';
 import 'package:final_temp/features/players/screens/player_home.dart';
 
-import 'package:final_temp/features/stadiums/controllers/stadium_controller.dart';
-import 'package:final_temp/features/stadiums/screens/stadium_home.dart';
-
 class DashBoard extends StatelessWidget {
-  final StadiumController stadiumController;
+  const DashBoard({super.key});
 
-  const DashBoard({super.key, required this.stadiumController});
-
-  Future<PlayerController> _loadPlayerController() async {
-    // Use the SAME database instance as stadiums
+  Future<Widget> _buildPlayersHome() async {
     final db = await AppDatabase.getDatabase();
     final dao = PlayerDao(db);
-    return PlayerController(dao);
+    final controller = PlayerController(dao);
+    return PlayersHome(controller: controller);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade500,
+      backgroundColor: Colors.grey.shade300,
       appBar: AppBar(
         title: const Text('Soccer App Dashboard'),
-        backgroundColor: Colors.deepOrange,
-        foregroundColor: Colors.black,
+        backgroundColor: Colors.blueAccent,
+        foregroundColor: Colors.white,
         elevation: 2,
       ),
       body: Padding(
@@ -43,12 +37,10 @@ class DashBoard extends StatelessWidget {
               Icons.person,
               Colors.deepOrange,
                   () async {
-                final controller = await _loadPlayerController();
+                final screen = await _buildPlayersHome();
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => PlayersHome(controller: controller),
-                  ),
+                  MaterialPageRoute(builder: (_) => screen),
                 );
               },
             ),
@@ -61,8 +53,7 @@ class DashBoard extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                    const PlaceholderScreen(title: "Teams"),
+                    builder: (_) => const PlaceholderScreen(title: "Teams"),
                   ),
                 );
               },
@@ -76,8 +67,7 @@ class DashBoard extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                    const PlaceholderScreen(title: "Games"),
+                    builder: (_) => const PlaceholderScreen(title: "Games"),
                   ),
                 );
               },
@@ -91,8 +81,7 @@ class DashBoard extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                        StadiumHome(controller: stadiumController),
+                    builder: (_) => const PlaceholderScreen(title: "Stadiums"),
                   ),
                 );
               },
@@ -104,6 +93,7 @@ class DashBoard extends StatelessWidget {
   }
 }
 
+/// Reusable helper method to create dashboard buttons.
 Widget _buildDashboardCard(
     BuildContext context,
     String title,
@@ -137,6 +127,7 @@ Widget _buildDashboardCard(
   );
 }
 
+/// Generic placeholder for other modules.
 class PlaceholderScreen extends StatelessWidget {
   final String title;
 
